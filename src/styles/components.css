@@ -644,6 +644,43 @@ h1, h2, h3, h4 {
   margin-bottom: var(--space-6);
 }
 
+/* === OUTPUT SIZE === */
+.size-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.size-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1;
+}
+.size-field__label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: rgb(var(--color-text-muted));
+}
+.size-input {
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: rgb(var(--color-text));
+  background: rgb(var(--color-surface));
+  border: 1px solid rgb(var(--color-border));
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  width: 100%;
+  transition: border-color 0.15s ease;
+}
+.size-input:hover { border-color: rgb(var(--color-primary)); }
+.size-input:focus-visible { border-color: rgb(var(--color-primary)); outline: none; }
+.size-times {
+  padding-bottom: var(--space-2);
+  color: rgb(var(--color-text-muted));
+  font-weight: var(--font-weight-semibold);
+}
+
 /* === TABS === */
 .tabs {
   display: flex;

@@ -17,7 +17,11 @@ export function effectiveSource(s: State): ImageLike | null {
   return s.sourceImage;
 }
 
-export function buildRenderArgs(s: State, outHeight?: number): RenderArgs | null {
+export function buildRenderArgs(
+  s: State,
+  outHeight?: number,
+  outWidth?: number,
+): RenderArgs | null {
   const source = effectiveSource(s);
   if (!source) return null;
   return {
@@ -26,6 +30,7 @@ export function buildRenderArgs(s: State, outHeight?: number): RenderArgs | null
     preset: getPreset(s.presetId),
     adjustments: s.adjustments,
     outHeight,
+    outWidth,
     matteColor: s.background.replace ? s.background.color : '#ffffff',
   };
 }
@@ -55,21 +60,31 @@ export function useLivePreview(canvasRef: RefObject<HTMLCanvasElement | null>, o
   }, [canvasRef, sourceImage, transform, adjustments, background, compositeSource, presetId, outHeight]);
 }
 
-function filename(kind: string, type: string): string {
+function filename(kind: string, type: string, w: number, h: number): string {
   const ext = type === 'image/png' ? 'png' : 'jpg';
-  return `photoduck-${kind}-35x45.${ext}`;
+  return `photoduck-${kind}-${w}x${h}.${ext}`;
+}
+
+/** Exact output pixel size for the single photo. */
+export interface ExportSize {
+  w: number;
+  h: number;
 }
 
 export function useExport() {
-  // Render at the source's native resolution (1:1, never upscaled) for best quality.
-  const downloadPhoto = useCallback(async (type: 'image/jpeg' | 'image/png' = 'image/png') => {
-    const s = useEditor.getState();
-    const h = nativeExportHeight(getPreset(s.presetId), s.transform);
-    const args = buildRenderArgs(s, h);
-    if (!args) return;
-    const canvas = renderOutput(args);
-    await downloadCanvas(canvas, filename('photo', type), type, 0.95);
-  }, []);
+  // Default: render at the source's native resolution (1:1, never upscaled) for best
+  // quality. Pass `size` to export at an exact pixel spec (e.g. Poland's 684×883).
+  const downloadPhoto = useCallback(
+    async (type: 'image/jpeg' | 'image/png' = 'image/png', size?: ExportSize) => {
+      const s = useEditor.getState();
+      const h = size?.h ?? nativeExportHeight(getPreset(s.presetId), s.transform);
+      const args = buildRenderArgs(s, h, size?.w);
+      if (!args) return;
+      const canvas = renderOutput(args);
+      await downloadCanvas(canvas, filename('photo', type, canvas.width, canvas.height), type, 0.95);
+    },
+    [],
+  );
 
   const downloadSheet = useCallback(async (type: 'image/jpeg' | 'image/png' = 'image/png') => {
     const s = useEditor.getState();
@@ -80,7 +95,7 @@ export function useExport() {
     const photo = renderOutput(args);
     // Render the sheet at the photo's native DPI so each copy stays 1:1 (no downscaling).
     const sheet = renderSheet(photo, preset, effectiveDpi(preset, h));
-    await downloadCanvas(sheet, filename('sheet-6up', type), type, 0.95);
+    await downloadCanvas(sheet, filename('sheet-6up', type, sheet.width, sheet.height), type, 0.95);
   }, []);
 
   return { downloadPhoto, downloadSheet };
