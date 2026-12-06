@@ -58,6 +58,13 @@ export interface RenderArgs {
   adjustments: Adjustments;
   /** output height in px; width derived from the preset aspect ratio. Defaults to full print height. */
   outHeight?: number;
+  /**
+   * Explicit output width in px. Defaults to the preset aspect ratio for `outHeight`.
+   * Set independently to hit an exact pixel spec (e.g. Poland's 684×883, which isn't
+   * the 35:45 frame ratio): the scale stays height-driven so the image isn't stretched —
+   * width just frames horizontally (centered), cropping/matting the sides symmetrically.
+   */
+  outWidth?: number;
   /** fill behind the image (shown if rotation/zoom exposes corners) */
   matteColor?: string;
 }
@@ -70,7 +77,7 @@ export function outputWidthFor(preset: DocumentPreset, outHeight: number): numbe
 export function renderToCanvas(canvas: HTMLCanvasElement, args: RenderArgs): void {
   const { source, transform, preset, adjustments } = args;
   const outH = args.outHeight ?? preset.outputPx.h;
-  const outW = outputWidthFor(preset, outH);
+  const outW = args.outWidth ?? outputWidthFor(preset, outH);
   canvas.width = outW;
   canvas.height = outH;
   const ctx = canvas.getContext('2d')!;
